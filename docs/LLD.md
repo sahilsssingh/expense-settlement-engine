@@ -100,8 +100,7 @@ Derived on every request, never stored: balances and the settlement plan.
 ## Algorithm Design (Debt Simplification Algorithm)
 
 ### Purpose
-Given the ledger of a group, produce the smallest practical list of
-payments that brings every member's balance to zero.
+Given the ledger of a group, produce a simplified list of payments (at most N - 1 for N people) that brings every member's balance to zero
 
 ### Graph model
 The debts form a directed weighted graph. Each member is a node. A

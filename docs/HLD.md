@@ -2,8 +2,7 @@
 
 ## Overview
 A web application where groups record shared expenses in an
-immutable ledger and receive the minimum set of payments needed to
-settle all balances.
+immutable ledger and receive a simplified list of payments (at most N - 1 for N people) that settles all balances
 
 ## Components
 
