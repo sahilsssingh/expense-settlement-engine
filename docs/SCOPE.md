@@ -2,8 +2,7 @@
 
 ## Goal
 A web app where friends create groups, record shared expenses in an
-immutable ledger, and get the minimum set of payments that settles
-everyone to zero.
+immutable ledger, and get a simplified list of payments (at most N - 1 for N people) that settles everyone to zero.
 
 ## In scope (Version 1)
 1. A user can register and log in.
