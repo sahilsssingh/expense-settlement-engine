@@ -562,3 +562,41 @@
 
 * Action URLs such as accept and leave contain verbs, a small
   departure from strict REST.
+
+
+
+## Data Access Decision
+
+### Decision 20: Database access uses the SQLAlchemy ORM
+
+**Options considered:**
+
+* Raw SQL with the psycopg driver: rejected, every query and every
+  row-to-object conversion has to be written by hand, and one query
+  built without parameters can open an SQL injection hole.
+* Hybrid of ORM and raw SQL: rejected, two query styles in one
+  codebase add inconsistency without a current need.
+* SQLAlchemy ORM (on top of psycopg): chosen.
+
+**Why I chose this:**
+
+* Development is faster because the ORM removes repetitive query and
+  conversion code.
+* Tables map directly to Python classes, so I don't convert rows into
+  objects by hand.
+* Queries built with the ORM are parameterized automatically, which
+  protects against SQL injection.
+* A session groups related writes into one transaction, so an expense
+  and its shares are saved together or not at all.
+
+**Trade-offs:**
+
+* The SQL is generated and hidden from the code, so inefficient
+  queries are easy to miss and need to be checked in the logs.
+* Loading related data lazily can run one extra query per row (the
+  N+1 problem), so relationship loading has to be chosen deliberately.
+
+**Future path:**
+
+* Use raw SQL for a specific query if measurement shows the generated
+  one is too slow.
