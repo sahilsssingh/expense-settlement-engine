@@ -600,3 +600,27 @@
 
 * Use raw SQL for a specific query if measurement shows the generated
   one is too slow.
+
+
+
+## Table Structure (Migration)
+
+### Decision 21: Table structure is managed with Alembic migrations
+
+**Options considered:**
+
+* SQLAlchemy create_all: rejected, it creates missing tables but
+  cannot change existing ones.
+* Hand-written ALTER TABLE: rejected, every change must be repeated
+  on each database and is easy to forget.
+* Alembic: chosen.
+
+**Why I chose this:**
+
+* Changes the structure without losing existing data.
+* Each change is a file in Git, so local and deployed databases get
+  the same steps.
+
+**Trade-offs:**
+
+* Extra setup, and generated migrations must be reviewed.
