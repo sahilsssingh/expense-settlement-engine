@@ -67,6 +67,7 @@ again has their existing row reset to invited. Rows are never deleted.
   (membership_id, group_id)
 * UNIQUE (expense_id, participant_membership_id): a person appears
   once per expense
+* CHECK: share_paise is not zero
 
 ### settlements
 * settlement_id: primary key

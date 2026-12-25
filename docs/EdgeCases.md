@@ -33,6 +33,7 @@ enforced. Every case here should have an automated test.
 | Reversal after payments were recorded | Allowed, with a warning in the interface | Design |
 | Reversal while a participant is not active | Rejected with 409 until they rejoin and accept | Code |
 | Reversal saved without its negated shares | Prevented by saving everything in one transaction | Code |
+| Split would give someone a zero share | Rejected with 422 | Code + database (check) |
 
 ## Settlements
 | Case | Handling | Enforced by |
