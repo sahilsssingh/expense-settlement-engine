@@ -293,7 +293,7 @@ Errors: 401 wrong username or password (same message for both),
 
 #### 3. Current user
 GET /users/me
-Success: 200, returns id, username, name, email
+Success: 200, returns user_id, username, name, email
 Errors: 401
 
 ### Groups and membership
