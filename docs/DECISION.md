@@ -565,7 +565,9 @@
 
 
 
-## Data Access Decision
+# Architecture Decision Log (Implementation)
+
+## Data Access and Migration Decision
 
 ### Decision 20: Database access uses the SQLAlchemy ORM
 
@@ -602,9 +604,6 @@
   one is too slow.
 
 
-
-## Table Structure (Migration)
-
 ### Decision 21: Table structure is managed with Alembic migrations
 
 **Options considered:**
@@ -624,3 +623,55 @@
 **Trade-offs:**
 
 * Extra setup, and generated migrations must be reviewed.
+
+
+## Security Library Decision
+
+### Decision 22: argon2-cffi for password hashing
+
+**Options considered:**
+
+* passlib: rejected, no longer actively maintained.
+* argon2-cffi: chosen.
+
+**Why I chose this:**
+
+* Does one job, with simple hash and verify methods.
+
+**Trade-offs:**
+
+* Changing algorithms later means changing code. pwdlib could be
+  revisited then.
+
+### Decision 23: PyJWT for tokens
+
+**Options considered:**
+
+* python-jose: rejected, its extra features are not needed.
+* PyJWT: chosen.
+
+**Why I chose this:**
+
+* Small and focused on signing and verifying JWTs, which is all I need.
+
+**Trade-offs:**
+
+* No support for encrypted tokens, which this project does not need.
+
+
+## Testing Decision
+
+### Decision 24: pytest for automated tests
+
+**Options considered:**
+
+* unittest: rejected, it needs more boilerplate.
+* pytest: chosen.
+
+**Why I chose this:**
+
+* Tests are plain functions using plain assert statements.
+
+**Trade-offs:**
+
+* One more package to install.
