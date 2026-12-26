@@ -675,3 +675,28 @@
 **Trade-offs:**
 
 * One more package to install.
+
+
+## Error Handling Decision
+
+### Decision 25: Duplicate registrations are detected after the insert fails
+
+**Options considered:**
+
+* Check before inserting only: rejected, two simultaneous requests
+  can both pass the check.
+* Check before inserting and also catch the database error: rejected,
+  it adds two lookups to every successful registration.
+* Insert, and report only the broken constraint: rejected, the user
+  learns about one taken field at a time.
+* Insert, and if rejected, look up which fields are taken: chosen.
+
+**Why I chose this:**
+
+* The unique constraints keep it safe under simultaneous requests.
+* The user sees every taken field at once.
+* A successful registration runs no extra lookups.
+
+**Trade-offs:**
+
+* A failed registration costs a rollback and two more queries.

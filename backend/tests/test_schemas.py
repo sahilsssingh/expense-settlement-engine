@@ -33,3 +33,14 @@ def test_valid_request_is_accepted():
     )
 
     assert request.username == "asha"
+
+
+def test__upper_to_lowercase_username():
+    request = RegisterRequest(
+        username="Asha",
+        name="Asha",
+        email="asha@example.com",
+        password="bangalore2026",
+    )
+
+    assert request.username == "asha"
