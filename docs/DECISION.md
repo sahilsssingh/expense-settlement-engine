@@ -700,3 +700,65 @@
 **Trade-offs:**
 
 * A failed registration costs a rollback and two more queries.
+
+
+## Frontend Decisions
+
+### Decision 26: The token is kept in localStorage
+
+**Options considered:**
+
+* In memory (React state): rejected, the user is logged out on every
+  refresh.
+* localStorage: chosen.
+
+**Why I chose this:**
+
+* Survives a refresh and needs no backend changes.
+
+**Trade-offs:**
+
+* A malicious script could read the token. The 30-minute expiry
+  limits how long it can be used.
+
+**Future path:**
+
+* HttpOnly cookies with CSRF protection.
+
+## Frontend Decisions
+
+### Decision 26: The token is kept in an HttpOnly cookie
+
+**Options considered:**
+
+* In memory (React state): rejected, lost on every refresh.
+* localStorage: rejected, any script on the page can read the token.
+* HttpOnly cookie with SameSite=Lax: chosen.
+
+**Why I chose this:**
+
+* This is a financial ledger, and page scripts cannot read the token.
+* It survives a refresh.
+* The frontend reaches the API through a proxy on the same site.
+
+**Trade-offs:**
+
+* Cookies are sent automatically, so CSRF must be considered.
+  SameSite=Lax reduces it, and GET requests must never change data.
+* Needs a logout endpoint and proxy setup.
+* XSS can still send requests while the page is open.
+
+### Decision 27: Styling uses Tailwind CSS
+
+**Options considered:**
+
+* Plain CSS: rejected, needs class names and a separate stylesheet.
+* Tailwind: chosen.
+
+**Why I chose this:**
+
+* I know CSS, and styles stay next to the markup.
+
+**Trade-offs:**
+
+* Extra setup, and long class lists in components.

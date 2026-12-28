@@ -266,8 +266,8 @@ Route
 
 ### Conventions
 * Data is JSON. All money values are whole numbers in paise.
-* Every endpoint except register and login requires the header
-  "Authorization: Bearer <token>".
+* Every endpoint except register, login and logout requires the
+  access_token cookie (HttpOnly).
 * The caller's identity always comes from the token, never from the
   URL or the request body.
 * Status codes: 200 OK, 201 Created, 401 not logged in, 403 logged in
@@ -287,9 +287,15 @@ Errors: 409 username or email already taken, 422 invalid data
 #### 2. Log in
 POST /auth/login
 Body: username, password
-Success: 200, returns a short-lived access token
+Success: 204, sets the access_token cookie
 Errors: 401 wrong username or password (same message for both),
         422 invalid data
+
+#### 2a. Log out
+POST /auth/logout
+Body: none
+Success: 204, clears the access_token cookie
+Errors: none
 
 #### 3. Current user
 GET /users/me
