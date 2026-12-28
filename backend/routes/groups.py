@@ -1,0 +1,27 @@
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+
+from database import get_session
+from dependencies import get_current_user
+from models import User
+from schemas import GroupCreate, GroupResponse
+from services.group_service import create_group, list_my_groups
+
+router = APIRouter(prefix="/groups", tags=["groups"])
+
+
+@router.post("", response_model=GroupResponse, status_code=201)
+def create(
+    data: GroupCreate,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    return create_group(session, data, current_user)
+
+
+@router.get("", response_model=list[GroupResponse])
+def list_groups(
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    return list_my_groups(session, current_user)

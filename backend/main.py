@@ -6,6 +6,7 @@ from database import engine
 
 from routes.auth import router as auth_router
 from routes.users import router as users_router
+from routes.groups import router as groups_router
 
 
 app = FastAPI()
@@ -18,6 +19,7 @@ app.add_middleware(
 
 app.include_router(auth_router)
 app.include_router(users_router)
+app.include_router(groups_router)
 
 @app.get("/health")
 def check_health():

@@ -1,4 +1,5 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from typing import Literal
 
 
 class RegisterRequest(BaseModel):
@@ -36,3 +37,37 @@ class LoginRequest(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+
+
+class GroupCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    group_name: str = Field(min_length=1, max_length=100)
+    group_reason: str | None = Field(default=None, max_length=500)
+
+
+class GroupResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    group_id: int
+    group_name: str
+    group_reason: str | None
+
+
+
+class AddMemberRequest(BaseModel):
+    username: str = Field(min_length=1, max_length=30)
+
+    @field_validator("username")
+    @classmethod
+    def make_lowercase(cls, value: str) -> str:
+        return value.lower()
+
+
+class MemberResponse(BaseModel):
+    membership_id: int
+    user_id: int
+    username: str
+    name: str
+    status: Literal["invited", "active", "left"]
