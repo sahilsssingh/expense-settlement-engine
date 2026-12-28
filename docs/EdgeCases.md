@@ -61,6 +61,7 @@ enforced. Every case here should have an automated test.
 | Stolen token | Short expiry limits the damage window | Design |
 | Token payload is readable by anyone | Contains only user id and expiry | Design |
 | Forged identity in a request body | Identity is never read from the body | Design |
+| Login timing may reveal whether a username exists | Accepted limitation for version 1 | Not handled |
 
 ## Reliability: to handle during the build
 * Two expenses added at the same moment.

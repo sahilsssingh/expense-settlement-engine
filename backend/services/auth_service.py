@@ -3,8 +3,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from models import User
-from schemas import RegisterRequest
-from security import hash_password
+from schemas import LoginRequest, RegisterRequest
+from security import create_access_token, hash_password, verify_password
 
 
 class UserAlreadyExists(Exception):
@@ -34,3 +34,17 @@ def register_user(session: Session, data: RegisterRequest) -> User:
         raise UserAlreadyExists(". ".join(problems))
 
     return user
+
+
+
+class InvalidCredentials(Exception):
+    pass
+
+
+def login_user(session: Session, data: LoginRequest) -> str:
+    user = session.scalar(select(User).where(User.username == data.username))
+
+    if user is None or not verify_password(user.password_hash, data.password):
+        raise InvalidCredentials("Wrong username or password")
+
+    return create_access_token(user.user_id)
