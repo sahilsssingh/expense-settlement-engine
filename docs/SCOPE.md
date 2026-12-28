@@ -37,3 +37,5 @@ immutable ledger, and get a simplified list of payments (at most N - 1 for N peo
 - Two-step payment confirmation (payer reports, receiver confirms)
 - Pagination of long lists
 - Optional exact minimum-payment solver for small groups
+- Equal login response time for unknown usernames and wrong passwords
+- Server-side token revocation on logout

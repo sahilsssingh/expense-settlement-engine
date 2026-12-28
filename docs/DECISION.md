@@ -565,7 +565,9 @@
 
 
 
-## Data Access Decision
+# Architecture Decision Log (Implementation)
+
+## Data Access and Migration Decision
 
 ### Decision 20: Database access uses the SQLAlchemy ORM
 
@@ -602,9 +604,6 @@
   one is too slow.
 
 
-
-## Table Structure (Migration)
-
 ### Decision 21: Table structure is managed with Alembic migrations
 
 **Options considered:**
@@ -624,3 +623,142 @@
 **Trade-offs:**
 
 * Extra setup, and generated migrations must be reviewed.
+
+
+## Security Library Decision
+
+### Decision 22: argon2-cffi for password hashing
+
+**Options considered:**
+
+* passlib: rejected, no longer actively maintained.
+* argon2-cffi: chosen.
+
+**Why I chose this:**
+
+* Does one job, with simple hash and verify methods.
+
+**Trade-offs:**
+
+* Changing algorithms later means changing code. pwdlib could be
+  revisited then.
+
+### Decision 23: PyJWT for tokens
+
+**Options considered:**
+
+* python-jose: rejected, its extra features are not needed.
+* PyJWT: chosen.
+
+**Why I chose this:**
+
+* Small and focused on signing and verifying JWTs, which is all I need.
+
+**Trade-offs:**
+
+* No support for encrypted tokens, which this project does not need.
+
+
+## Testing Decision
+
+### Decision 24: pytest for automated tests
+
+**Options considered:**
+
+* unittest: rejected, it needs more boilerplate.
+* pytest: chosen.
+
+**Why I chose this:**
+
+* Tests are plain functions using plain assert statements.
+
+**Trade-offs:**
+
+* One more package to install.
+
+
+## Error Handling Decision
+
+### Decision 25: Duplicate registrations are detected after the insert fails
+
+**Options considered:**
+
+* Check before inserting only: rejected, two simultaneous requests
+  can both pass the check.
+* Check before inserting and also catch the database error: rejected,
+  it adds two lookups to every successful registration.
+* Insert, and report only the broken constraint: rejected, the user
+  learns about one taken field at a time.
+* Insert, and if rejected, look up which fields are taken: chosen.
+
+**Why I chose this:**
+
+* The unique constraints keep it safe under simultaneous requests.
+* The user sees every taken field at once.
+* A successful registration runs no extra lookups.
+
+**Trade-offs:**
+
+* A failed registration costs a rollback and two more queries.
+
+
+## Frontend Decisions
+
+### Decision 26: The token is kept in localStorage
+
+**Options considered:**
+
+* In memory (React state): rejected, the user is logged out on every
+  refresh.
+* localStorage: chosen.
+
+**Why I chose this:**
+
+* Survives a refresh and needs no backend changes.
+
+**Trade-offs:**
+
+* A malicious script could read the token. The 30-minute expiry
+  limits how long it can be used.
+
+**Future path:**
+
+* HttpOnly cookies with CSRF protection.
+
+## Frontend Decisions
+
+### Decision 26: The token is kept in an HttpOnly cookie
+
+**Options considered:**
+
+* In memory (React state): rejected, lost on every refresh.
+* localStorage: rejected, any script on the page can read the token.
+* HttpOnly cookie with SameSite=Lax: chosen.
+
+**Why I chose this:**
+
+* This is a financial ledger, and page scripts cannot read the token.
+* It survives a refresh.
+* The frontend reaches the API through a proxy on the same site.
+
+**Trade-offs:**
+
+* Cookies are sent automatically, so CSRF must be considered.
+  SameSite=Lax reduces it, and GET requests must never change data.
+* Needs a logout endpoint and proxy setup.
+* XSS can still send requests while the page is open.
+
+### Decision 27: Styling uses Tailwind CSS
+
+**Options considered:**
+
+* Plain CSS: rejected, needs class names and a separate stylesheet.
+* Tailwind: chosen.
+
+**Why I chose this:**
+
+* I know CSS, and styles stay next to the markup.
+
+**Trade-offs:**
+
+* Extra setup, and long class lists in components.

@@ -1,16 +1,26 @@
 import { useEffect, useState } from "react";
+import { apiRequest } from "./api";
+import AuthScreen from "./AuthScreen";
 
-function App() {
-  const [value, setValue] = useState("Loading...");
+export default function App() {
+  const [user, setUser] = useState(undefined);
 
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/health/db")
-      .then((response) => response.json())
-      .then((data) => setValue(data.database))
-      .catch(() => setValue("Could not reach the backend"));
+    apiRequest("/users/me").then(setUser).catch(() => setUser(null));
   }, []);
 
-  return <h1>Database says: {value}</h1>;
-}
+  async function logout() {
+    await apiRequest("/auth/logout", { method: "POST" });
+    setUser(null);
+  }
 
-export default App;
+  if (user === undefined) return <p className="p-6">Loading...</p>;
+  if (user === null) return <AuthScreen onLoggedIn={setUser} />;
+
+  return (
+    <main className="mx-auto max-w-3xl px-6 py-16">
+      <h1 className="text-2xl font-semibold">Hi, {user.name}</h1>
+      <button onClick={logout} className="mt-4 text-action underline">Log out</button>
+    </main>
+  );
+}
