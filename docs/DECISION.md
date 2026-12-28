@@ -704,29 +704,6 @@
 
 ## Frontend Decisions
 
-### Decision 26: The token is kept in localStorage
-
-**Options considered:**
-
-* In memory (React state): rejected, the user is logged out on every
-  refresh.
-* localStorage: chosen.
-
-**Why I chose this:**
-
-* Survives a refresh and needs no backend changes.
-
-**Trade-offs:**
-
-* A malicious script could read the token. The 30-minute expiry
-  limits how long it can be used.
-
-**Future path:**
-
-* HttpOnly cookies with CSRF protection.
-
-## Frontend Decisions
-
 ### Decision 26: The token is kept in an HttpOnly cookie
 
 **Options considered:**
@@ -762,3 +739,19 @@
 **Trade-offs:**
 
 * Extra setup, and long class lists in components.
+
+### Decision 28: Service errors are mapped to HTTP replies centrally
+
+**Options considered:**
+
+* try/except in each route: rejected, the same mapping is repeated
+  across many routes.
+* Central exception handlers: chosen.
+
+**Why I chose this:**
+
+* One place to change a status code, and routes stay short.
+
+**Trade-offs:**
+
+* The status code is not visible in the route itself.

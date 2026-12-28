@@ -4,8 +4,8 @@ from sqlalchemy.orm import Session
 from database import get_session
 from dependencies import get_current_user
 from models import User
-from schemas import GroupCreate, GroupResponse
-from services.group_service import create_group, list_my_groups
+from schemas import AddMemberRequest, GroupCreate, GroupResponse, MemberResponse
+from services.group_service import create_group, invite_member, list_my_groups
 
 router = APIRouter(prefix="/groups", tags=["groups"])
 
@@ -25,3 +25,13 @@ def list_groups(
     current_user: User = Depends(get_current_user),
 ):
     return list_my_groups(session, current_user)
+
+
+@router.post("/{group_id}/members", response_model=MemberResponse, status_code=201)
+def invite(
+    group_id: int,
+    data: AddMemberRequest,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    return invite_member(session, group_id, data, current_user)
