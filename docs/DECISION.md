@@ -755,3 +755,19 @@
 **Trade-offs:**
 
 * The status code is not visible in the route itself.
+
+### Decision 29: React Router for moving between screens
+
+**Options considered:**
+
+* Keep the current screen in React state: rejected, a refresh returns
+  to the group list and the Back button does not.
+* React Router: chosen.
+
+**Why I chose this:**
+
+* Each screen has its own address, so refresh and Back work.
+
+**Trade-offs:**
+
+* One more library to install.
