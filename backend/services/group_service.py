@@ -131,3 +131,37 @@ def accept_invitation(session: Session, group_id: int, user: User) -> Group:
     membership.joined_at = func.now()
     session.commit()
     return session.get(Group, group_id)
+
+
+
+def get_group(session: Session, group_id: int, user: User) -> Group:
+    require_active_member(session, group_id, user)
+    return session.get(Group, group_id)
+
+
+def member_status(membership: Membership) -> str:
+    if membership.left_at is not None:
+        return "left"
+    if membership.joined_at is None:
+        return "invited"
+    return "active"
+
+
+def list_members(session: Session, group_id: int, user: User) -> list[MemberResponse]:
+    require_active_member(session, group_id, user)
+    query = (
+        select(Membership, User)
+        .join(User, User.user_id == Membership.user_id)
+        .where(Membership.group_id == group_id)
+        .order_by(Membership.membership_id)
+    )
+    return [
+        MemberResponse(
+            membership_id=membership.membership_id,
+            user_id=member.user_id,
+            username=member.username,
+            name=member.name,
+            status=member_status(membership),
+        )
+        for membership, member in session.execute(query)
+    ]   
