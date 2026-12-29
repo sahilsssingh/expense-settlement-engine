@@ -2,6 +2,11 @@ import { useEffect, useState } from "react";
 import { apiRequest } from "./api";
 import AuthScreen from "./AuthScreen";
 
+import { BrowserRouter, Link, Route, Routes } from "react-router";
+import HomePage from "./HomePage";
+import GroupPage from "./GroupPage";
+
+
 export default function App() {
   const [user, setUser] = useState(undefined);
 
@@ -18,9 +23,17 @@ export default function App() {
   if (user === null) return <AuthScreen onLoggedIn={setUser} />;
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-16">
-      <h1 className="text-2xl font-semibold">Hi, {user.name}</h1>
-      <button onClick={logout} className="mt-4 text-action underline">Log out</button>
-    </main>
+    <BrowserRouter>
+      <main className="mx-auto max-w-3xl px-6 py-10">
+        <header className="mb-8 flex justify-between border-b border-rule pb-4">
+          <Link to="/" className="font-semibold">Hi, {user.name}</Link>
+          <button onClick={logout} className="text-action underline">Log out</button>
+        </header>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/groups/:groupId" element={<GroupPage />} />
+        </Routes>
+      </main>
+    </BrowserRouter>
   );
 }

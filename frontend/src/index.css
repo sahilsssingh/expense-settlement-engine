@@ -13,3 +13,7 @@
 body {
   @apply bg-white font-sans text-ink;
 }
+
+button:not(:disabled) {
+  cursor: pointer;
+}
