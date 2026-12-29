@@ -5,7 +5,7 @@ from database import get_session
 from dependencies import get_current_user
 from models import User
 from schemas import AddMemberRequest, GroupCreate, GroupResponse, MemberResponse
-from services.group_service import create_group, invite_member, list_my_groups
+from services.group_service import create_group, invite_member, list_my_groups, accept_invitation
 
 router = APIRouter(prefix="/groups", tags=["groups"])
 
@@ -35,3 +35,12 @@ def invite(
     current_user: User = Depends(get_current_user),
 ):
     return invite_member(session, group_id, data, current_user)
+
+
+@router.post("/{group_id}/members/me/accept", response_model=GroupResponse)
+def accept(
+    group_id: int,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    return accept_invitation(session, group_id, current_user)

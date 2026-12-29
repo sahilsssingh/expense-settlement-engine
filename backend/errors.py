@@ -6,6 +6,7 @@ from services.group_service import (
     GroupNotFound,
     NotGroupMember,
     UserNotFound,
+    NoInvitation,
 )
 
 STATUS_CODES = {
@@ -13,6 +14,7 @@ STATUS_CODES = {
     UserNotFound: 404,
     NotGroupMember: 403,
     AlreadyMember: 409,
+    NoInvitation: 404
 }
 
 

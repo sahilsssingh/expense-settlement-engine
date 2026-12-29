@@ -100,3 +100,34 @@ def invite_member(
         name=invitee.name,
         status="invited",
     )
+
+
+
+class NoInvitation(Exception):
+    pass
+
+
+def list_invitations(session: Session, user: User) -> list[Group]:
+    query = (
+        select(Group)
+        .join(Membership, Membership.group_id == Group.group_id)
+        .where(
+            Membership.user_id == user.user_id,
+            Membership.joined_at.is_(None),
+            Membership.left_at.is_(None),
+        )
+        .order_by(Group.group_id)
+    )
+    return list(session.scalars(query))
+
+
+def accept_invitation(session: Session, group_id: int, user: User) -> Group:
+    membership = find_membership(session, group_id, user.user_id)
+    if membership is None or membership.left_at is not None:
+        raise NoInvitation("No pending invitation")
+    if membership.joined_at is not None:
+        raise AlreadyMember("You are already a member")
+
+    membership.joined_at = func.now()
+    session.commit()
+    return session.get(Group, group_id)
