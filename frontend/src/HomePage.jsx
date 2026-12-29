@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
 import { apiRequest } from "./api";
+import { Link, useNavigate } from "react-router";
 
 export default function HomePage() {
   const [groups, setGroups] = useState([]);
   const [invitations, setInvitations] = useState([]);
   const [name, setName] = useState("");
   const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   async function load() {
     try {
@@ -25,9 +26,8 @@ export default function HomePage() {
     event.preventDefault();
     setError("");
     try {
-      await apiRequest("/groups", { method: "POST", body: { group_name: name } });
-      setName("");
-      await load();
+      const group = await apiRequest("/groups", { method: "POST", body: { group_name: name } });
+      navigate(`/groups/${group.group_id}`);
     } catch (err) {
       setError(err.message);
     }

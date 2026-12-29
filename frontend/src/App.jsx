@@ -4,6 +4,8 @@ import AuthScreen from "./AuthScreen";
 
 import { BrowserRouter, Link, Route, Routes } from "react-router";
 import HomePage from "./HomePage";
+import GroupPage from "./GroupPage";
+
 
 export default function App() {
   const [user, setUser] = useState(undefined);
@@ -29,6 +31,7 @@ export default function App() {
         </header>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/groups/:groupId" element={<GroupPage />} />
         </Routes>
       </main>
     </BrowserRouter>
