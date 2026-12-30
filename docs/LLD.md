@@ -279,6 +279,37 @@ Service
 Route
   returns the saved expense in the response
 
+#### Example: one request, followed through
+
+```
+Request
+  -> Route matches the address
+  -> Token check, and Schema (ExpenseCreate)   done by FastAPI
+  -> Route function calls the service
+  -> Service (create_expense)
+         1-3. check payer and participants in the database
+         4.   use the split class  ->  get shares
+         5.   check the sum
+         6.   save and commit
+         7.   build ExpenseResponse
+  -> Route -> reply
+```
+
+Asha sends:
+
+```json
+{ "amount_paise": 90000, "split_type": "equal",
+  "participants": [ {"membership_id": 1}, {"membership_id": 2}, {"membership_id": 3} ] }
+```
+
+| Stage | What it does |
+|---|---|
+| Schema | Is the amount a positive number? Is split_type "equal" or "exact"? Is the list non-empty? |
+| Service | Are members 1, 2 and 3 really active in this group? |
+| Service → split class | EqualSplit([1, 2, 3]).calculate_shares(90000) |
+| Split class | Returns {1: 30000, 2: 30000, 3: 30000} |
+| Service | Saves one expense and three shares |
+
 
 
 ## API Design (endpoints)
