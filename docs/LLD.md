@@ -98,6 +98,25 @@ Derived on every request, never stored: balances and the settlement plan.
 
 
 
+## From Expense to Payments (Flow)
+
+Example: Asha pays ₹900 (90000 paise) for Asha, Ravi and Mira.
+
+| Step | Input | Output |
+|---|---|---|
+| 1. Split class | amount, participants | each share: 30000, 30000, 30000 |
+| 2. Service | expense and shares | rows saved in one transaction |
+| 3. Balances | all expenses, shares and settlements of the group | net: Asha +60000, Ravi -30000, Mira -30000 |
+| 4. Simplification | net balances | Ravi pays Asha 30000, Mira pays Asha 30000 |
+
+net = paid - share + settlements paid - settlements received
+
+Shares add up to the expense amount. Net balances add up to zero.
+Steps 3 and 4 run on every request and are not stored.
+The split classes run once, when an expense is added. The algorithm reads the saved rows later, not the classes directly.
+
+
+
 ## Algorithm Design (Debt Simplification Algorithm)
 
 ### Purpose

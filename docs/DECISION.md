@@ -771,3 +771,24 @@
 **Trade-offs:**
 
 * One more library to install.
+
+
+
+## Class Design Decision
+
+### Decision 30: Each split class receives its own data when created
+
+**Options considered:**
+
+* One method with optional arguments for every rule: rejected, it
+  grows with each rule and most classes ignore most arguments.
+* Data passed to each class when it is created: chosen.
+
+**Why I chose this:**
+
+* The call calculate_shares(amount) is the same for every rule.
+* Adding a rule does not change the other classes.
+
+**Trade-offs:**
+
+* Each class needs its own constructor.
