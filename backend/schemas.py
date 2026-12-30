@@ -1,5 +1,6 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 from typing import Literal
+from datetime import datetime
 
 
 class RegisterRequest(BaseModel):
@@ -71,3 +72,31 @@ class MemberResponse(BaseModel):
     username: str
     name: str
     status: Literal["invited", "active", "left"]
+
+
+
+class Participant(BaseModel):
+    membership_id: int
+    amount_paise: int | None = None      # only for exact splits
+
+
+class ExpenseCreate(BaseModel):
+    amount_paise: int = Field(gt=0, le=2_000_000_000)
+    reason: str | None = Field(default=None, max_length=200)
+    split_type: Literal["equal", "exact"]
+    participants: list[Participant] = Field(min_length=1, max_length=100)
+
+
+class ShareResponse(BaseModel):
+    membership_id: int
+    share_paise: int
+
+
+class ExpenseResponse(BaseModel):
+    expense_id: int
+    paid_by_membership_id: int
+    amount_paise: int
+    reason: str | None
+    created_at: datetime
+    reverses_expense_id: int | None
+    shares: list[ShareResponse]

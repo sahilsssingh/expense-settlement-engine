@@ -44,7 +44,7 @@ class ExactSplit(SplitStrategy):
         if not self.splits:
             raise InvalidSplit("No Splits Shared")
         if sum(self.splits.values()) != amount_paise:
-            raise InvalidSplit("Shares does'nt add up to amount")
+            raise InvalidSplit("Shares doesn't add up to amount")
         for v in self.splits.values():
             if v <= 0:
                 raise InvalidSplit("Shares must be greater than 0")
