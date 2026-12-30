@@ -1,9 +1,11 @@
 from sqlalchemy.orm import Session
+from sqlalchemy import select
 
 from models import Expense, ExpenseShare, Membership, User
 from schemas import ExpenseCreate, ExpenseResponse, ShareResponse
 from services.group_service import find_membership, require_active_member
 from split_strategies import EqualSplit, ExactSplit, InvalidSplit
+from collections import defaultdict
 
 
 class InvalidParticipant(Exception):
@@ -78,3 +80,36 @@ def create_expense(
             ShareResponse(membership_id=m, share_paise=s) for m, s in shares.items()
         ],
     )
+
+
+
+def list_expenses(session: Session, group_id: int, user: User) -> list[ExpenseResponse]:
+    require_active_member(session, group_id, user)
+
+    expenses = session.scalars(
+        select(Expense).where(Expense.group_id == group_id)
+        .order_by(Expense.expense_id.desc())
+    )
+    shares = session.scalars(
+        select(ExpenseShare).where(ExpenseShare.group_id == group_id)
+        .order_by(ExpenseShare.share_id)
+    )
+
+    shares_by_expense = defaultdict(list)
+    for s in shares:
+        shares_by_expense[s.expense_id].append(
+            ShareResponse(membership_id=s.participant_membership_id, share_paise=s.share_paise)
+        )
+
+    return [
+        ExpenseResponse(
+            expense_id=e.expense_id,
+            paid_by_membership_id=e.paid_by_membership_id,
+            amount_paise=e.amount_paise,
+            reason=e.reason,
+            created_at=e.created_at,
+            reverses_expense_id=e.reverses_expense_id,
+            shares=shares_by_expense[e.expense_id],
+        )
+        for e in expenses
+    ]
