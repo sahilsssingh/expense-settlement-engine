@@ -1,5 +1,7 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from services.expense_service import InvalidParticipant
+from split_strategies import InvalidSplit
 
 from services.group_service import (
     AlreadyMember,
@@ -14,7 +16,9 @@ STATUS_CODES = {
     UserNotFound: 404,
     NotGroupMember: 403,
     AlreadyMember: 409,
-    NoInvitation: 404
+    NoInvitation: 404,
+    InvalidParticipant: 422,
+    InvalidSplit: 422,
 }
 
 
