@@ -11,15 +11,6 @@ from services.group_service import create_group, find_membership
 from split_strategies import EqualSplit
 
 
-@pytest.fixture
-def session():
-    with engine.connect() as connection:
-        transaction = connection.begin()
-        with Session(bind=connection, join_transaction_mode="create_savepoint") as db:
-            yield db
-        transaction.rollback()
-
-
 def test_failed_save_leaves_no_partial_data(session, monkeypatch):
     user = User(username="rollback_test", name="Test",
                 email="rollback_test@example.com", password_hash="x")

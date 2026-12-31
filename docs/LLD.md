@@ -326,6 +326,36 @@ Asha sends:
 * Errors return a JSON message explaining the problem.
 * Lists are returned in full, with no pagination in version 1.
 
+
+### How errors reach the user
+
+At startup, `main.py` calls:
+
+```python
+register_error_handlers(app)
+```
+
+Example: Ravi tries to reverse Asha's expense.
+
+| Step | Where | What happens |
+|---|---|---|
+| 1 | Route `reverse` | Calls `reverse_expense(...)` |
+| 2 | Service | `raise NotPayer("Only the payer can reverse this expense")` |
+| 3 | Service | Stops immediately |
+| 4 | Route | Has no `try`, so it stops too |
+| 5 | **FastAPI**, which called the route | Catches the error and looks up `NotPayer` in its notes |
+| 6 | `handle_service_error` | `STATUS_CODES[NotPayer]` gives 403 |
+| 7 | Ravi | Gets 403, `{"detail": "Only the payer can reverse this expense"}` |
+
+Why the imports go one way:
+
+```
+main.py  ->  errors.py  ->  services (to get the error classes)
+```
+
+Register and login are the exception: their routes use `try/except`.
+
+
 ### Auth and users
 
 #### 1. Register

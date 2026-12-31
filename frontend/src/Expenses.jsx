@@ -3,9 +3,11 @@ import { apiRequest } from "./api";
 
 const toPaise = (rupees) => Math.round(Number(rupees) * 100);
 const toRupees = (paise) => `₹${(paise / 100).toFixed(2)}`;
+const toTime = (value) =>
+  new Date(value).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
 const field = "rounded border border-rule px-3 py-2";
 
-export default function Expenses({ groupId, members }) {
+export default function Expenses({ groupId, members, userId }) {
   const [expenses, setExpenses] = useState([]);
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
@@ -17,6 +19,19 @@ export default function Expenses({ groupId, members }) {
 
   const active = members.filter((m) => m.status === "active");
   const nameOf = (id) => members.find((m) => m.membership_id === id)?.name;
+  const myId = members.find((m) => m.user_id === userId)?.membership_id;
+  const reversedIds = new Set(expenses.map((e) => e.reverses_expense_id));
+
+  async function reverse(expenseId) {
+    if (!window.confirm("Reverse this expense? An opposite entry will be added and balances will change.")) return;
+    setError("");
+    try {
+      await apiRequest(`/groups/${groupId}/expenses/${expenseId}/reverse`, { method: "POST" });
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
 
   async function load() {
     try {
@@ -98,10 +113,23 @@ export default function Expenses({ groupId, members }) {
       {expenses.map((e) => (
         <div key={e.expense_id} className="border-b border-rule py-2 tabular-nums">
           <p className="flex justify-between font-semibold">
-            <span>{e.reason || "Expense"}</span><span>{toRupees(e.amount_paise)}</span>
+            <span>
+              {e.reason || "Expense"}
+              {e.reverses_expense_id && " (reversal)"}
+              {reversedIds.has(e.expense_id) && " (reversed)"}
+            </span>
+            <span className={e.reverses_expense_id ? "text-owe" : reversedIds.has(e.expense_id) ? "line-through" : ""}>
+              {toRupees(e.amount_paise)}
+            </span>
           </p>
-          <p>Paid by {nameOf(e.paid_by_membership_id)}</p>
+          <p>Added by {nameOf(e.paid_by_membership_id)} on {toTime(e.created_at)}</p>
           <p>{e.shares.map((s) => `${nameOf(s.membership_id)} ${toRupees(s.share_paise)}`).join(", ")}</p>
+          {e.reverses_expense_id && (
+            <p>Cancels the entry from {toTime(expenses.find((x) => x.expense_id === e.reverses_expense_id).created_at)}</p>
+          )}
+          {e.paid_by_membership_id === myId && !e.reverses_expense_id && !reversedIds.has(e.expense_id) && (
+            <button onClick={() => reverse(e.expense_id)} className="text-action underline">Reverse</button>
+          )}
         </div>
       ))}
     </section>
