@@ -16,6 +16,7 @@ export default function App() {
 
   async function logout() {
     await apiRequest("/auth/logout", { method: "POST" });
+    window.history.replaceState(null, "", "/");
     setUser(null);
   }
 
@@ -31,7 +32,7 @@ export default function App() {
         </header>
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/groups/:groupId" element={<GroupPage />} />
+          <Route path="/groups/:groupId" element={<GroupPage user={user} />} />
         </Routes>
       </main>
     </BrowserRouter>

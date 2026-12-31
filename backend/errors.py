@@ -1,6 +1,6 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
-from services.expense_service import InvalidParticipant
+from services.expense_service import InvalidParticipant, ExpenseNotFound, NotPayer, ReversalNotAllowed
 from split_strategies import InvalidSplit
 
 from services.group_service import (
@@ -19,6 +19,9 @@ STATUS_CODES = {
     NoInvitation: 404,
     InvalidParticipant: 422,
     InvalidSplit: 422,
+    ExpenseNotFound: 404,
+    NotPayer: 403,
+    ReversalNotAllowed: 409
 }
 
 

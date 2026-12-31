@@ -3,7 +3,7 @@ import { useParams } from "react-router";
 import { apiRequest } from "./api";
 import Expenses from "./Expenses"
 
-export default function GroupPage() {
+export default function GroupPage({ user }) {
   const { groupId } = useParams();
   const [group, setGroup] = useState(null);
   const [members, setMembers] = useState([]);
@@ -60,7 +60,7 @@ export default function GroupPage() {
         <button className="rounded bg-action px-4 text-white">Invite</button>
       </form>
       {error && <p role="alert" className="mt-2 text-owe">{error}</p>}
-      <Expenses groupId={groupId} members={members} />
+      <Expenses groupId={groupId} members={members} userId={user.user_id} />
     </>
   );
 }
