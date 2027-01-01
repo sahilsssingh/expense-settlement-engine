@@ -100,3 +100,27 @@ class ExpenseResponse(BaseModel):
     created_at: datetime
     reverses_expense_id: int | None
     shares: list[ShareResponse]
+
+
+
+class BalanceResponse(BaseModel): #before the algo(One member's net balance)
+    membership_id: int
+    net_paise: int
+
+
+class PaymentResponse(BaseModel): #after the algo(One "who pays whom, how much")
+    payer_id: int
+    receiver_id: int
+    amount_paise: int
+
+
+class PlanResponse(BaseModel):
+    balances: list[BalanceResponse]
+    payments: list[PaymentResponse]
+    steps: list[str]
+
+
+class MyPlanResponse(BaseModel):
+    net_paise: int
+    to_pay: list[PaymentResponse]
+    to_receive: list[PaymentResponse]
