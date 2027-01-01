@@ -10,6 +10,7 @@ from services.group_service import (
     NotGroupMember,
     UserNotFound,
     NoInvitation,
+    BalanceNotZero
 )
 
 STATUS_CODES = {
@@ -25,6 +26,7 @@ STATUS_CODES = {
     ReversalNotAllowed: 409,
     InvalidPayment: 422,
     AmountTooHigh: 409,
+    BalanceNotZero: 409,
 }
 
 
