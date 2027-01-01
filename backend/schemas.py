@@ -124,3 +124,19 @@ class MyPlanResponse(BaseModel):
     net_paise: int
     to_pay: list[PaymentResponse]
     to_receive: list[PaymentResponse]
+
+
+
+class PaymentCreate(BaseModel):
+    paid_by: int
+    amount_paise: int = Field(gt=0, le=2_000_000_000)
+
+
+class SettlementResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    settlement_id: int
+    payer_membership_id: int
+    receiver_membership_id: int
+    amount_paise: int
+    created_at: datetime
