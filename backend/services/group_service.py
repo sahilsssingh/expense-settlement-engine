@@ -165,3 +165,10 @@ def list_members(session: Session, group_id: int, user: User) -> list[MemberResp
         )
         for membership, member in session.execute(query)
     ]   
+
+
+
+def lock_group(session: Session, group_id: int) -> None:
+    session.execute(
+        select(Group.group_id).where(Group.group_id == group_id).with_for_update()
+    )
