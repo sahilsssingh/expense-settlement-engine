@@ -792,3 +792,32 @@
 **Trade-offs:**
 
 * Each class needs its own constructor.
+
+
+
+## Concurrency and Data Decisions
+
+### Decision 31: The group row is locked for ledger writes
+
+**Options considered:**
+
+* No locking: rejected, two requests could both pass a balance check.
+* Serializable transactions: rejected, needs retry logic.
+* SELECT ... FOR UPDATE on the group row: chosen.
+
+**Trade-offs:**
+
+* Writes within one group happen one at a time.
+
+### Decision 32: Email is removed from registration
+
+**Why I chose this:**
+
+* Nothing used it.
+* Without verification, someone could register another person's email
+  and block the real owner.
+
+**Trade-offs:**
+
+* No way to contact users or recover a password.
+* Replaces the email lookup described in Decision 25.

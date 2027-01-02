@@ -8,8 +8,8 @@ from services.group_service import create_group
 
 
 def test_reversal_cancels_the_expense(session):
-    payer = User(username="rev_payer", name="P", email="rev_payer@example.com", password_hash="x")
-    friend = User(username="rev_friend", name="F", email="rev_friend@example.com", password_hash="x")
+    payer = User(username="rev_payer", name="P", password_hash="x")
+    friend = User(username="rev_friend", name="F", password_hash="x")
     session.add_all([payer, friend])
     session.commit()
 
