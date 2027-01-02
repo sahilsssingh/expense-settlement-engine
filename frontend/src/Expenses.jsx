@@ -7,7 +7,7 @@ const toTime = (value) =>
   new Date(value).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
 const field = "rounded border border-rule px-3 py-2";
 
-export default function Expenses({ groupId, members, userId }) {
+export default function Expenses({ groupId, members, userId, onChange}) {
   const [expenses, setExpenses] = useState([]);
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
@@ -28,6 +28,7 @@ export default function Expenses({ groupId, members, userId }) {
     try {
       await apiRequest(`/groups/${groupId}/expenses/${expenseId}/reverse`, { method: "POST" });
       await load();
+      onChange();
     } catch (err) {
       setError(err.message);
     }
@@ -67,6 +68,7 @@ export default function Expenses({ groupId, members, userId }) {
       setSelected([]);
       setExact({});
       await load();
+      onChange();
     } catch (err) {
       setError(err.message);
     } finally {

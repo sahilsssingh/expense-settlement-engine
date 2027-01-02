@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { apiRequest } from "./api";
-import Expenses from "./Expenses"
+import Expenses from "./Expenses";
+import Settlement from "./Settlement";
 
 export default function GroupPage({ user }) {
   const { groupId } = useParams();
@@ -9,6 +10,7 @@ export default function GroupPage({ user }) {
   const [members, setMembers] = useState([]);
   const [username, setUsername] = useState("");
   const [error, setError] = useState("");
+  const [version, setVersion] = useState(0);
 
   async function load() {
     try {
@@ -60,7 +62,9 @@ export default function GroupPage({ user }) {
         <button className="rounded bg-action px-4 text-white">Invite</button>
       </form>
       {error && <p role="alert" className="mt-2 text-owe">{error}</p>}
-      <Expenses groupId={groupId} members={members} userId={user.user_id} />
+      <Settlement groupId={groupId} members={members} userId={user.user_id} version={version} />
+      <Expenses groupId={groupId} members={members} userId={user.user_id}
+        onChange={() => setVersion((v) => v + 1)} />
     </>
   );
 }
