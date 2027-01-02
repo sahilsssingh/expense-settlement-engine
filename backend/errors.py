@@ -2,6 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from services.expense_service import InvalidParticipant, ExpenseNotFound, NotPayer, ReversalNotAllowed
 from split_strategies import InvalidSplit
+from services.settlement_service import AmountTooHigh, InvalidPayment
 
 from services.group_service import (
     AlreadyMember,
@@ -9,6 +10,7 @@ from services.group_service import (
     NotGroupMember,
     UserNotFound,
     NoInvitation,
+    BalanceNotZero
 )
 
 STATUS_CODES = {
@@ -21,7 +23,10 @@ STATUS_CODES = {
     InvalidSplit: 422,
     ExpenseNotFound: 404,
     NotPayer: 403,
-    ReversalNotAllowed: 409
+    ReversalNotAllowed: 409,
+    InvalidPayment: 422,
+    AmountTooHigh: 409,
+    BalanceNotZero: 409,
 }
 
 

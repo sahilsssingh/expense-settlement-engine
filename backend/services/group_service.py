@@ -4,6 +4,7 @@ from sqlalchemy.exc import IntegrityError
 
 from models import Group, Membership, User
 from schemas import AddMemberRequest, GroupCreate, MemberResponse
+from services.balance_service import compute_net_balances
 
 
 def create_group(session: Session, data: GroupCreate, user: User) -> Group:
@@ -165,3 +166,27 @@ def list_members(session: Session, group_id: int, user: User) -> list[MemberResp
         )
         for membership, member in session.execute(query)
     ]   
+
+
+
+def lock_group(session: Session, group_id: int) -> None:
+    session.execute(
+        select(Group.group_id).where(Group.group_id == group_id).with_for_update()
+    )
+
+
+
+class BalanceNotZero(Exception):
+    pass
+
+
+def leave_group(session: Session, group_id: int, user: User) -> None:
+    lock_group(session, group_id)
+    require_active_member(session, group_id, user)
+    membership = find_membership(session, group_id, user.user_id)
+
+    if compute_net_balances(session, group_id).get(membership.membership_id, 0) != 0:
+        raise BalanceNotZero("Settle your balance before leaving")
+
+    membership.left_at = func.now()
+    session.commit()

@@ -4,7 +4,7 @@ from sqlalchemy.exc import IntegrityError
 
 from models import Expense, ExpenseShare, Membership, User
 from schemas import ExpenseCreate, ExpenseResponse, ShareResponse
-from services.group_service import find_membership, require_active_member
+from services.group_service import find_membership, require_active_member, lock_group
 from split_strategies import EqualSplit, ExactSplit, InvalidSplit
 from collections import defaultdict
 
@@ -16,6 +16,7 @@ class InvalidParticipant(Exception):
 def create_expense(
     session: Session, group_id: int, data: ExpenseCreate, user: User
 ) -> ExpenseResponse:
+    lock_group(session, group_id)
     require_active_member(session, group_id, user)
     payer = find_membership(session, group_id, user.user_id)
 
@@ -129,6 +130,7 @@ class ReversalNotAllowed(Exception):
 
 
 def reverse_expense(session: Session, group_id: int, expense_id: int, user: User) -> ExpenseResponse:
+    lock_group(session, group_id)
     require_active_member(session, group_id, user)
 
     original = session.get(Expense, expense_id)

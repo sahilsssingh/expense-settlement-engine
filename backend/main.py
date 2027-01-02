@@ -9,6 +9,7 @@ from routes.users import router as users_router
 from routes.groups import router as groups_router
 from routes.invitations import router as invitations_router
 from routes.expenses import router as expenses_router
+from routes.settlements import router as settlements_router
 
 from errors import register_error_handlers
 
@@ -28,6 +29,7 @@ app.include_router(users_router)
 app.include_router(groups_router)
 app.include_router(invitations_router)
 app.include_router(expenses_router)
+app.include_router(settlements_router)
 
 
 @app.get("/health")

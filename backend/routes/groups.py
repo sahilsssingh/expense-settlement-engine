@@ -5,7 +5,7 @@ from database import get_session
 from dependencies import get_current_user
 from models import User
 from schemas import AddMemberRequest, GroupCreate, GroupResponse, MemberResponse
-from services.group_service import create_group, invite_member, list_my_groups, accept_invitation, get_group, list_members
+from services.group_service import create_group, invite_member, list_my_groups, accept_invitation, get_group, list_members, leave_group
 
 router = APIRouter(prefix="/groups", tags=["groups"])
 
@@ -62,3 +62,14 @@ def members(
     current_user: User = Depends(get_current_user),
 ):
     return list_members(session, group_id, current_user)
+
+
+
+@router.post("/{group_id}/members/me/leave")
+def leave(
+    group_id: int,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    leave_group(session, group_id, current_user)
+    return {"detail": "You left the group"}
