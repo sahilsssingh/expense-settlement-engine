@@ -18,7 +18,6 @@ by the database.
 * user_id: primary key
 * username: NOT NULL, UNIQUE
 * name: NOT NULL
-* email: NOT NULL, UNIQUE
 * password_hash: NOT NULL
 
 ### groups
@@ -360,9 +359,9 @@ Register and login are the exception: their routes use `try/except`.
 
 #### 1. Register
 POST /auth/register
-Body: username, name, email, password
+Body: username, name, password
 Success: 201, returns the new user (never the password)
-Errors: 409 username or email already taken, 422 invalid data
+Errors: 409 username already taken, 422 invalid data
 
 #### 2. Log in
 POST /auth/login
@@ -379,7 +378,7 @@ Errors: none
 
 #### 3. Current user
 GET /users/me
-Success: 200, returns user_id, username, name, email
+Success: 200, returns user_id, username, name
 Errors: 401
 
 ### Groups and membership

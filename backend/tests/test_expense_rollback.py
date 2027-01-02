@@ -12,8 +12,7 @@ from split_strategies import EqualSplit
 
 
 def test_failed_save_leaves_no_partial_data(session, monkeypatch):
-    user = User(username="rollback_test", name="Test",
-                email="rollback_test@example.com", password_hash="x")
+    user = User(username="rollback_test", name="Test", password_hash="x")
     session.add(user)
     session.commit()
     group = create_group(session, GroupCreate(group_name="Test group"), user)

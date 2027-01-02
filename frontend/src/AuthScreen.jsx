@@ -8,7 +8,6 @@ const loginFields = [
 const registerFields = [
   loginFields[0],
   ["name", "Name", "text"],
-  ["email", "Email", "email"],
   loginFields[1],
 ];
 
