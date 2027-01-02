@@ -94,3 +94,14 @@ def record_payment(session: Session, group_id: int, data: PaymentCreate, user: U
     session.add(payment)
     session.commit()
     return payment
+
+
+
+def list_payments(session: Session, group_id: int, user: User) -> list[Settlement]:
+    require_active_member(session, group_id, user)
+    query = (
+        select(Settlement)
+        .where(Settlement.group_id == group_id)
+        .order_by(Settlement.settlement_id.desc())
+    )
+    return list(session.scalars(query))
